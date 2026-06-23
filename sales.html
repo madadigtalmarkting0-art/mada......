@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM نظام إدارة العملاء</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+/* ===== BASE ===== */
+body{
+  margin:0;
+ font-family:'Tajawal', sans-serif;
+  background:#f4f7fb;
+  color:#1d2b45;
+}
+
+/* ===== HEADER ===== */
+header{
+   background:#29476d;
+  color:#fff;
+  padding:18px 25px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  box-shadow:0 5px 20px rgba(0,0,0,0.15);
+}
+
+/* ===== BUTTONS ===== */
+button{
+  cursor:pointer;
+  padding:10px 18px;
+  margin:5px;
+  border:none;
+  border-radius:10px;
+  background:#29476d;
+  color:#fff;
+  font-weight:700;
+  transition:0.3s;
+}
+
+button:hover{
+  background:#081d36;
+  transform:translateY(-2px);
+}
+
+/* ===== LAYOUT ===== */
+.page{display:none;}
+.page.active{display:block;}
+
+.container{
+  width:95%;
+  margin:auto;
+}
+
+/* ===== FORM ===== */
+.form-box{
+  background:#fff;
+  padding:35px;
+  margin:25px auto;
+  max-width:700px;
+  border-radius:18px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.08);
+}
+
+input,textarea{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border-radius:10px;
+  border:1px solid #ddd;
+  outline:none;
+  transition:0.3s;
+  font-size:15px;
+}
+
+input:focus,textarea:focus{
+  border-color:#0b2e59;
+  box-shadow:0 0 8px rgba(11,46,89,0.2);
+}
+
+/* ===== SERVICES ===== */
+.service-box{
+  display:inline-block;
+  padding:10px 14px;
+  margin:6px;
+  border-radius:10px;
+  border:1px solid #d0d7e2;
+  cursor:pointer;
+  transition:0.3s;
+  font-weight:600;
+  background:#f8fafc;
+}
+
+.service-box:hover{
+  border-color:#0b2e59;
+}
+
+.service-box.active{
+  background:#0b2e59;
+  color:#fff;
+}
+
+/* ===== DASHBOARD CARDS ===== */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+  margin:20px;
+}
+
+.card{
+  background:#fff;
+  padding:25px;
+  border-radius:16px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+  text-align:center;
+}
+
+.card h3{
+  margin:0;
+  font-size:18px;
+  color:#555;
+}
+
+.card p{
+  font-size:28px;
+  font-weight:800;
+  color:#0b2e59;
+}
+
+/* ===== TABLE ===== */
+.table-box{
+  background:#fff;
+  margin:20px;
+  padding:25px;
+  border-radius:18px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+  overflow:auto;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:900px;
+}
+
+th,td{
+  padding:12px;
+  text-align:center;
+  border-bottom:1px solid #eee;
+}
+
+th{
+  background:#0b2e59;
+  color:#fff;
+}
+
+/* ACTION BUTTONS */
+td button{
+  padding:6px 12px;
+  font-size:13px;
+}
+
+/* ===== MOBILE ===== */
+@media(max-width:768px){
+  .form-box{
+    padding:20px;
+  }
+
+  button{
+    width:100%;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>CRM - إدارة العملاء</h2>
+
+  <div>
+    <button onclick="showPage('registerPage')">تسجيل عميل</button>
+    <button onclick="showPage('dashboardPage')">لوحة التحكم</button>
+  </div>
+</header>
+ <div id="registerPage" class="page active">
+
+    <div class="form-box">
+
+      <h2 class="form-title">تسجيل عميل جديد</h2>
+
+      <form id="clientForm">
+
+        <div class="form-group">
+          <label>اسم العميل</label>
+          <input type="text" id="name" placeholder="الاسم الكامل" required>
+        </div>
+
+        <div class="form-group">
+          <label>رقم الهاتف</label>
+          <input type="text" id="phone" placeholder="01xxxxxxxxx" required>
+        </div>
+
+        <div class="form-group">
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="email" placeholder="example@gmail.com">
+        </div>
+
+        <div class="form-group">
+          <label>الخدمات المطلوبة (خدمتين فقط)</label>
+
+          <div class="services-grid">
+           <div class="service-box" data-service="استشارة">استشارة</div>
+           <div class="service-box" data-service="تصميم جرافيك">موشن جرافيك</div>
+           <div class="service-box" data-service="إدارة سوشيال ميديا">تصميم سوشيال ميديا</div>
+           <div class="service-box" data-service="هوية بصرية">هوية بصرية</div>
+           <div class="service-box" data-service=" UGC">UGC</div>
+           <div class="service-box" data-service=" ADS"> ADS</div>
+           <div class="service-box" data-service=" مواقع">مواقع </div>
+           <div class="service-box" data-service="متاجر الالكترونية"> متاجر الالكترونية</div>
+           <div class="service-box" data-service=" التطبيقات">التطبيقات </div>
+           <div class="service-box" data-service=" امن السيبراني">الامن السيبراني </div>
+
+          </div>
+
+        </div>
+
+        <div class="form-group">
+          <label>ملاحظات</label>
+          <textarea id="notes" placeholder="أي تفاصيل إضافية..."></textarea>
+        </div>
+
+        <button class="submit-btn" type="submit">
+          تسجيل العميل
+        </button>
+
+      </form>
+
+  </div>
+
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboardPage" class="page">
+
+  <div class="cards">
+    <div class="card">
+      <h3>إجمالي العملاء</h3>
+      <p id="total">0</p>
+    </div>
+
+    <div class="card">
+      <h3>عملاء اليوم</h3>
+      <p id="today">0</p>
+    </div>
+  </div>
+
+  <div class="table-box">
+
+    <h3>سجل العملاء</h3>
+
+    <button onclick="showAll()">جميع العملاء</button>
+    <button onclick="showToday()">اليوم</button>
+
+    <input type="date" id="dateFilter">
+
+    <table>
+      <thead>
+        <tr>
+          <th>الاسم</th>
+          <th>الهاتف</th>
+          <th>الإيميل</th>
+          <th>الخدمة</th>
+          <th>التاريخ</th>
+          <th>تعديل</th>
+          <th>حذف</th>
+        </tr>
+      </thead>
+
+      <tbody id="table"></tbody>
+    </table>
+
+  </div>
+
+</div>
+
+<script>
+
+let clients = JSON.parse(localStorage.getItem("clients")) || [];
+let services = [];
+let editIndex = null;
+
+const form = document.getElementById("clientForm");
+const table = document.getElementById("table");
+
+function save(){
+  localStorage.setItem("clients", JSON.stringify(clients));
+}
+
+function render(list = clients){
+  table.innerHTML = "";
+
+  let today = new Date().toDateString();
+
+  document.getElementById("total").innerText = clients.length;
+
+  document.getElementById("today").innerText =
+    clients.filter(c => new Date(c.date).toDateString() === today).length;
+
+  list.forEach((c,index)=>{
+    table.innerHTML += `
+      <tr>
+        <td>${c.name || ""}</td>
+        <td>${c.phone || ""}</td>
+        <td>${c.email || ""}</td>
+        <td>${c.service || ""}</td>
+        <td>${new Date(c.date).toLocaleDateString()}</td>
+        <td><button onclick="editClient(${index})">تعديل</button></td>
+        <td><button onclick="deleteClient(${index})">حذف</button></td>
+      </tr>
+    `;
+  });
+}
+
+function saveToSheet(client){
+  fetch("YOUR_SCRIPT_URL", {
+    method: "POST",
+    body: JSON.stringify(client)
+  })
+  .then(res => res.text())
+  .then(data => console.log("Saved:", data))
+  .catch(err => console.error(err));
+}
+
+document.querySelectorAll(".service-box").forEach(box=>{
+  box.onclick = ()=>{
+    let val = box.getAttribute("data-service");
+
+    if(box.classList.contains("active")){
+      box.classList.remove("active");
+      services = services.filter(s => s !== val);
+    }else{
+      if(services.length >= 2){
+        alert("خدمتين فقط");
+        return;
+      }
+      box.classList.add("active");
+      services.push(val);
+    }
+  };
+});
+
+form.onsubmit = function(e){
+  e.preventDefault();
+
+  let client = {
+    name: document.getElementById("name").value,
+    phone: document.getElementById("phone").value,
+    email: document.getElementById("email").value,
+    notes: document.getElementById("notes").value,
+    service: services.join(" - "),
+    date: new Date().toISOString()
+  };
+
+  if(editIndex === null){
+    clients.push(client);
+    saveToSheet(client);
+  }else{
+    clients[editIndex] = client;
+    editIndex = null;
+  }
+
+  save();
+  render();
+
+  form.reset();
+
+  services = [];
+
+  document.querySelectorAll(".service-box").forEach(b=>{
+    b.classList.remove("active");
+  });
+
+  alert("تم تسجيل العميل بنجاح");
+};
+
+function deleteClient(index){
+  if(confirm("هل تريد حذف العميل؟")){
+    clients.splice(index,1);
+    save();
+    render();
+  }
+}
+
+function editClient(index){
+  let c = clients[index];
+
+  document.getElementById("name").value = c.name;
+  document.getElementById("phone").value = c.phone;
+  document.getElementById("email").value = c.email;
+  document.getElementById("notes").value = c.notes;
+
+  services = c.service ? c.service.split(" - ") : [];
+
+  document.querySelectorAll(".service-box").forEach(b=>{
+    b.classList.remove("active");
+
+    if(services.includes(b.getAttribute("data-service"))){
+      b.classList.add("active");
+    }
+  });
+
+  editIndex = index;
+}
+
+function showToday(){
+  let today = new Date().toDateString();
+
+  render(
+    clients.filter(c =>
+      new Date(c.date).toDateString() === today
+    )
+  );
+}
+
+function showAll(){
+  render(clients);
+}
+
+const dateFilter = document.getElementById("dateFilter");
+
+if(dateFilter){
+  dateFilter.onchange = function(){
+    let v = this.value;
+
+    render(
+      clients.filter(c =>
+        new Date(c.date).toDateString() ===
+        new Date(v).toDateString()
+      )
+    );
+  };
+}
+
+render();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+

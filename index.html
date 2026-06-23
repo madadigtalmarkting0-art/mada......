@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تسجيل الدخول</title>
+
+<style>
+body{
+  font-family: Tahoma;
+  background:#f2f4f7;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  margin:0;
+}
+
+.box{
+  background:#fff;
+  padding:60px;
+  width:320px;
+  border-radius:10px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+h3{
+  text-align:center;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  margin:10px 0;
+  border:1px solid #ccc;
+  border-radius:5px;
+}
+
+button{
+  width:100%;
+  padding:10px;
+  background:#2f4b6e;
+  color:#fff;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h3>تسجيل الدخول</h3>
+
+  <input type="text" id="username" placeholder="اسم المستخدم">
+  <input type="password" id="password" placeholder="كلمة المرور">
+
+  <button onclick="login()">دخول</button>
+</div>
+
+<script>
+
+// ================= USERS =================
+const users = [
+  { username: "ziad", password: "23z266ybm26@Mada", role: "admin" },
+  { username: "aya", password: "aya2527", role: "admin" },
+  { username: "walaa", password: "walaa4545", role: "employee" },
+  { username: "haba", password: "haba2222", role: "employee" },
+  { username: "amira", password: "amira6666", role: "employee" }
+];
+
+Object.freeze(users);
+
+let attempts = 0;
+const MAX_ATTEMPTS = 3;
+
+
+// ================= SIMPLE ENCRYPT (NOT REAL SECURITY) =================
+function encode(text){
+  return btoa(unescape(encodeURIComponent(text)));
+}
+
+function decode(text){
+  try {
+    return decodeURIComponent(escape(atob(text)));
+  } catch {
+    return null;
+  }
+}
+
+
+// ================= LOGIN =================
+function login(){
+
+  if(attempts >= MAX_ATTEMPTS){
+    lockSystem();
+    return;
+  }
+
+  let u = document.getElementById("username").value.trim();
+  let p = document.getElementById("password").value.trim();
+
+  const user = users.find(x => x.username === u && x.password === p);
+
+  if(user){
+
+    sessionStorage.setItem("auth", encode("true"));
+    sessionStorage.setItem("role", encode(user.role));
+    sessionStorage.setItem("user", encode(user.username));
+
+    alert("مرحبا " + user.username);
+
+    window.location.href = "sales.html";
+
+  } else {
+    attempts++;
+    alert("❌ خطأ في البيانات (" + attempts + "/" + MAX_ATTEMPTS + ")");
+
+    if(attempts >= MAX_ATTEMPTS){
+      lockSystem();
+    }
+  }
+}
+
+
+// ================= PROTECT PAGES =================
+function protectPage(){
+
+  const auth = decode(sessionStorage.getItem("auth"));
+
+  if(auth !== "true"){
+    window.location.href = "login.html";
+  }
+}
+
+
+// ================= LOGOUT =================
+function logout(){
+  sessionStorage.clear();
+  window.location.href = "login.html";
+}
+
+
+// ================= LOCK SYSTEM =================
+function lockSystem(){
+  document.body.innerHTML = `
+    <div style="
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      background:#000;
+      color:#ff0000;
+      font-size:28px;
+      font-family:Arial;
+    ">
+      🚫 تم قفل النظام مؤقتاً
+    </div>
+  `;
+}
+
+
+// ================= TAB SWITCH DETECTION =================
+let hiddenTime = 0;
+
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden){
+    hiddenTime = Date.now();
+  } else {
+    let diff = Date.now() - hiddenTime;
+
+    if(diff > 60000){ // رجوع بعد دقيقة
+      alert("⚠️ تم إعادة التحقق من الجلسة");
+    }
+  }
+});
+
+
+// ================= DEVTOOLS DETECTION (WEAK BUT IMPROVED) =================
+setInterval(() => {
+  const before = performance.now();
+  debugger;
+  const after = performance.now();
+
+  if(after - before > 120){
+    lockSystem();
+  }
+}, 2000);
+
+
+// ================= DISABLE SIMPLE ACTIONS =================
+document.addEventListener("contextmenu", e => e.preventDefault());
+
+document.addEventListener("keydown", function(e){
+
+  if (
+    e.key === "F12" ||
+    (e.ctrlKey && e.shiftKey && ["I","J","C"].includes(e.key.toUpperCase())) ||
+    (e.ctrlKey && e.key.toUpperCase() === "U")
+  ) {
+    e.preventDefault();
+    return false;
+  }
+
+});
+
+</script>
+
+</body>
+</html>
